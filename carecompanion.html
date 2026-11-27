@@ -172,6 +172,30 @@
     font-family: 'Lato', system-ui, -apple-system, sans-serif;
   }
 
+  /* v2.4 multi-person switcher */
+  .person-select {
+    width: 100%; margin-top: 6px; padding: 10px 12px; min-height: 44px;
+    font-size: 1.1rem; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.12);
+    font-family: 'Playfair Display', Georgia, serif; font-style: italic;
+    cursor: pointer;
+  }
+  .sidebar .person-select option { color: #3a2e28 !important; background: #ffffff; font-style: normal; }
+  .person-actions { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .care-recipient-card { border-left: 5px solid var(--person-color, rgba(255,255,255,0.1)); }
+  .person-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin: 0 12px; padding: 6px 14px; min-height: 44px;
+    border-radius: 22px; border: 2px solid var(--person-color, var(--border));
+    background: var(--cream); color: var(--brown);
+    font-family: 'Lato', system-ui, -apple-system, sans-serif;
+    font-size: 1.05rem; font-weight: 700; cursor: pointer;
+    max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .person-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: var(--person-color, var(--sage)); }
+  @media print { .person-chip { display: none !important; } }
+
   .sidebar-nav {
     padding: 8px 0; flex: 1;
   }
@@ -1210,8 +1234,8 @@
 <!-- SETUP MODAL -->
 <div id="setup-overlay" class="hidden" style="position:fixed;inset:0;z-index:9000;background:rgba(58,46,40,0.6);align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);">
   <div class="disclaimer-box">
-    <h2>Who are you caring for?</h2>
-    <p>This helps personalize your experience. You can change this anytime.</p>
+    <h2 id="setup-title">Who are you caring for?</h2>
+    <p id="setup-intro">This helps personalize your experience. You can change this anytime.</p>
     <div class="form-row">
       <label>Their Name (or nickname)</label>
       <input type="text" id="setup-name" placeholder="e.g. Mom, Dad, Margaret…">
@@ -1231,6 +1255,7 @@
       <input type="text" id="setup-caregiver" placeholder="Your name">
     </div>
     <button class="btn btn-primary" style="width:100%;padding:14px;font-size:1rem;" onclick="saveSetup()">Save &amp; Begin →</button>
+    <button class="btn btn-outline" id="setup-cancel-btn" style="display:none;width:100%;padding:14px;font-size:1rem;margin-top:10px;" onclick="cancelSetup()">Cancel</button>
   </div>
 </div>
 
@@ -1246,9 +1271,14 @@
     </div>
 
     <div class="care-recipient-card">
-      <div class="label">Caring for</div>
+      <div class="label"><label for="person-select">Caring for</label></div>
       <div class="name" id="sidebar-name">—</div>
-      <button class="edit-btn" onclick="openSetup()">Edit profile</button>
+      <select id="person-select" class="person-select" style="display:none;" onchange="switchPerson(this.value)" aria-label="Choose who you are caring for"></select>
+      <div class="person-actions">
+        <button class="edit-btn" onclick="openSetup()">Edit profile</button>
+        <button class="edit-btn" onclick="addPerson()">＋ Add person</button>
+        <button class="edit-btn" id="remove-person-btn" style="display:none;" onclick="removePerson()">Remove</button>
+      </div>
     </div>
 
     <nav class="sidebar-nav">
@@ -1292,7 +1322,7 @@
       CareCompanion v<span id="app-version-label">2.3</span><br>
       Data stored locally on your device.<br>
       Not a medical device.<br><br>
-      <span style="cursor:pointer;text-decoration:underline;opacity:0.7;" onclick="if(confirm('Reset all app data and start fresh?')){localStorage.clear();renderAll();renderDataSummary();updateProfileDisplay({name:'—'});document.getElementById('hero-name').textContent='your loved one';document.getElementById('disclaimer-overlay').style.display='flex';}">↺ Reset &amp; Start Fresh</span>
+      <span style="cursor:pointer;text-decoration:underline;opacity:0.7;" onclick="clearAllData()">↺ Reset &amp; Start Fresh</span>
     </div>
   </nav>
 
@@ -1303,6 +1333,7 @@
         <span></span><span></span><span></span>
       </button>
       <div class="top-bar-title" id="page-title">Dashboard</div>
+      <button class="person-chip no-print" id="person-chip" style="display:none;" onclick="openPersonSwitcher()" aria-label="Switch person"></button>
       <div style="display:flex;align-items:center;gap:16px;">
         <div id="last-saved" style="font-size:0.85rem;color:rgba(255,255,255,0.6);white-space:nowrap;"></div>
         <div class="top-bar-date" id="top-date"></div>
@@ -1978,14 +2009,14 @@
 
       <div class="export-card">
         <h4>💾 Export All Data</h4>
-        <p>Downloads a complete backup of all medications, logs, appointments, contacts, memories, and settings as a JSON file. Save it somewhere safe — cloud storage, email to yourself, or a USB drive.</p>
+        <p>Downloads a complete backup of <strong>everyone you care for</strong> — medications, logs, appointments, contacts, memories, and settings — as one JSON file. Save it somewhere safe — cloud storage, email to yourself, or a USB drive.</p>
         <button class="btn btn-primary" onclick="exportData()">⬇️ Download Backup File</button>
         <div id="export-status" style="margin-top:12px;font-size:1.05rem;color:var(--sage-dark);font-weight:700;"></div>
       </div>
 
       <div class="export-card">
         <h4>📂 Import / Restore Data</h4>
-        <p>Restore from a previously exported backup file. <strong>Warning: this will replace all current data.</strong> Make sure to export first if you want to keep your current entries.</p>
+        <p>Restore from a previously exported backup file. <strong>Warning: a full backup replaces all current data for everyone.</strong> Make sure to export first if you want to keep your current entries. (Backups from older versions hold one person and are added as a new person.)</p>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
           <label for="import-file" class="btn btn-outline" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;">
             📁 Choose Backup File
@@ -2049,7 +2080,7 @@
 // ════════════════════════════════════════════════
 //  DATA LAYER — localStorage
 // ════════════════════════════════════════════════
-const APP_VERSION = '2.3';
+const APP_VERSION = '2.4';
 (function(){ try { var vl = document.getElementById('app-version-label'); if (vl) vl.textContent = APP_VERSION; } catch(e) {} })();
 
 const KEYS = {
@@ -2089,11 +2120,94 @@ function showLastSaved() {
   setTimeout(() => { el.textContent = ''; }, 8000);
 }
 
-function save(key, data) { localStorage.setItem(key, JSON.stringify(data)); showLastSaved(); }
+
 // Local calendar date (YYYY-MM-DD) on this device - not UTC, so evening entries stay on the right day
 function localDateStr(d) { d = d || new Date(); const p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+// ════════════════════════════════════════════════
+//  MULTI-PERSON LAYER (v2.4)
+//  Each person's records are stored as cc_<personId>_<name>, e.g. cc_p1_medications.
+//  Caregiver-level keys are shared by everyone: cc_stress (My Wellbeing),
+//  cc_disclaimer, cc_tour_done, cc_pwa_dismissed.
+// ════════════════════════════════════════════════
+const PERSON_BASE_KEYS = ['cc_profile','cc_medications','cc_logs','cc_appointments','cc_careteam','cc_handoff','cc_memories','cc_emergency','cc_medchecks'];
+const PEOPLE_KEY = 'cc_people';
+const ACTIVE_PERSON_KEY = 'cc_active_person';
+const PERSON_COLORS = ['#7a9e87','#c27c6b','#6b8fb3','#c4a46b','#8e7bb5','#5f9ea0','#b5739a','#8a9a5b'];
+let activePersonId = null;
+let pendingNewPersonId = null;   // set while the "Add person" setup screen is open
+let previousPersonId = null;     // who to return to if "Add person" is cancelled
+
+function isPersonKey(key) { return PERSON_BASE_KEYS.includes(key) || String(key).startsWith('cc_medchecks_'); }
+function pk(key, personId) {
+  const id = personId || activePersonId;
+  if (!id || !isPersonKey(key)) return key;
+  return 'cc_' + id + '_' + key.slice(3);
+}
+function getPeople() {
+  try { const p = JSON.parse(localStorage.getItem(PEOPLE_KEY)); return Array.isArray(p) ? p : []; }
+  catch { return []; }
+}
+function setPeople(list) { localStorage.setItem(PEOPLE_KEY, JSON.stringify(list)); }
+function newPersonId() {
+  const nums = getPeople().map(p => parseInt(String(p.id).replace(/^p/, ''), 10) || 0);
+  return 'p' + (Math.max(0, ...nums) + 1);
+}
+function personColor(id) {
+  const people = getPeople();
+  const p = people.find(x => x.id === id);
+  return (p && p.color) || PERSON_COLORS[Math.max(0, people.findIndex(x => x.id === id)) % PERSON_COLORS.length];
+}
+function personName(id) {
+  try {
+    const raw = localStorage.getItem(pk('cc_profile', id));
+    const prof = raw ? JSON.parse(raw) : null;
+    if (prof && prof.name) return prof.name;
+  } catch {}
+  const idx = getPeople().findIndex(p => p.id === id);
+  return 'Person ' + (idx + 1);
+}
+function deletePersonKeys(id) {
+  const prefix = 'cc_' + id + '_';
+  Object.keys(localStorage).forEach(k => { if (k.startsWith(prefix)) localStorage.removeItem(k); });
+}
+function initPeople() {
+  try {
+    let people = getPeople();
+    if (!people.length) {
+      // First run of v2.4: move any single-person data (v2.3 and earlier) into Person 1
+      const id = 'p1';
+      Object.keys(localStorage).forEach(k => {
+        if (isPersonKey(k)) {
+          localStorage.setItem(pk(k, id), localStorage.getItem(k));
+          localStorage.removeItem(k);
+        }
+      });
+      people = [{ id, color: PERSON_COLORS[0] }];
+      setPeople(people);
+      localStorage.setItem(ACTIVE_PERSON_KEY, id);
+    }
+    let active = localStorage.getItem(ACTIVE_PERSON_KEY);
+    if (!people.some(p => p.id === active)) {
+      active = people[0].id;
+      localStorage.setItem(ACTIVE_PERSON_KEY, active);
+    }
+    activePersonId = active;
+  } catch (e) { activePersonId = activePersonId || 'p1'; }
+}
+initPeople();
+
+function save(key, data) {
+  try {
+    localStorage.setItem(pk(key), JSON.stringify(data));
+    showLastSaved();
+  } catch (e) {
+    if (e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014)) {
+      alert('⚠️ This could not be saved because your device storage for CareCompanion is full.\n\nPlease go to Data & Backup and download a backup, then remove old entries (or people you no longer need).');
+    } else { throw e; }
+  }
+}
 function load(key, fallback=[]) {
-  try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : fallback; }
+  try { const d = localStorage.getItem(pk(key)); return d ? JSON.parse(d) : fallback; }
   catch { return fallback; }
 }
 // Sanitize user-entered text before injecting into innerHTML — prevents XSS
@@ -2248,7 +2362,15 @@ function openSetup() {
     document.getElementById('setup-dob').value = p.dob || '';
     document.getElementById('setup-condition').value = p.condition || '';
     document.getElementById('setup-caregiver').value = p.caregiver || '';
+  } else {
+    ['setup-name','setup-dob','setup-condition'].forEach(id => { document.getElementById(id).value = ''; });
   }
+  const adding = !!pendingNewPersonId;
+  document.getElementById('setup-title').textContent = adding ? 'Add another person' : 'Who are you caring for?';
+  document.getElementById('setup-intro').textContent = adding
+    ? 'Each person gets their own medications, logs, appointments, care team, notes and emergency card. Your Wellbeing check-ins are shared.'
+    : 'This helps personalize your experience. You can change this anytime.';
+  document.getElementById('setup-cancel-btn').style.display = (adding || p) ? '' : 'none';
 }
 
 function saveSetup() {
@@ -2271,14 +2393,139 @@ function saveSetup() {
   }
   document.getElementById('setup-overlay').classList.add('hidden');
   document.getElementById('setup-overlay').style.display = 'none';
+  const wasAdding = !!pendingNewPersonId;
+  pendingNewPersonId = null;
   renderDashboard();
+  renderPersonSwitcher();
+  if (wasAdding) { showToast('Now caring for ' + profile.name); return; }
   // First time setup complete — start the tour
   setTimeout(startTooltips, 400);
 }
 
 function updateProfileDisplay(profile) {
-  document.getElementById('sidebar-name').textContent = profile.name;
-  document.getElementById('hero-name').textContent = profile.name;
+  const n = profile && profile.name && profile.name !== '—' ? profile.name : '';
+  document.getElementById('sidebar-name').textContent = n || '—';
+  document.getElementById('hero-name').textContent = n || 'your loved one';
+  renderPersonSwitcher();
+}
+
+// ════════════════════════════════════════════════
+//  PERSON SWITCHER (v2.4)
+// ════════════════════════════════════════════════
+function renderPersonSwitcher() {
+  const people = getPeople();
+  const multi = people.length > 1;
+  const color = personColor(activePersonId);
+  document.documentElement.style.setProperty('--person-color', color);
+  const sel = document.getElementById('person-select');
+  if (sel) {
+    sel.innerHTML = people.map(p =>
+      `<option value="${esc(p.id)}"${p.id === activePersonId ? ' selected' : ''}>${esc(personName(p.id))}</option>`
+    ).join('');
+    sel.value = activePersonId;
+    sel.style.display = multi ? '' : 'none';
+  }
+  const nameEl = document.getElementById('sidebar-name');
+  if (nameEl) nameEl.style.display = multi ? 'none' : '';
+  const rm = document.getElementById('remove-person-btn');
+  if (rm) rm.style.display = multi ? '' : 'none';
+  const chip = document.getElementById('person-chip');
+  if (chip) {
+    chip.style.display = multi ? '' : 'none';
+    chip.innerHTML = `<span class="person-dot"></span>${esc(personName(activePersonId))}`;
+    chip.title = 'Caring for ' + personName(activePersonId) + ' — tap to switch';
+  }
+}
+
+function openPersonSwitcher() {
+  const sel = document.getElementById('person-select');
+  if (window.innerWidth <= 768 && !document.querySelector('.sidebar').classList.contains('open')) toggleSidebar();
+  setTimeout(() => { if (sel) sel.focus(); }, 300);
+}
+
+function resetFormsForSwitch() {
+  // Cancel any edit in progress so a record can never be saved under the wrong person
+  try { clearMedForm(); } catch (e) {}
+  editingLogId = null; editingApptId = null; editingContactId = null;
+  editingHandoffId = null; editingMemoryId = null;
+  const labels = { 'log-save-btn': '💾 Save Entry', 'appt-save-btn': '➕ Add Appointment',
+                   'ct-save-btn': '➕ Add Contact', 'ho-save-btn': '💾 Save Handoff Note' };
+  Object.entries(labels).forEach(([id, t]) => { const b = document.getElementById(id); if (b) b.textContent = t; });
+  const memBtn = document.querySelector('#page-memory .btn-gold'); if (memBtn) memBtn.textContent = '💛 Save Memory';
+  const rec = document.getElementById('appt-recurring-row'); if (rec) rec.style.display = 'block';
+  ['page-symptoms','page-appointments','page-careteam','page-handoff','page-memory'].forEach(pid => {
+    const pg = document.getElementById(pid); if (!pg) return;
+    pg.querySelectorAll('input[type="text"],input[type="number"],input[type="tel"],input[type="email"],input[type="time"],input:not([type]),textarea')
+      .forEach(el => { el.value = ''; });
+  });
+  const today = localDateStr();
+  ['log-date','mem-date','ho-date','appt-date'].forEach(id => { const el = document.getElementById(id); if (el) el.value = today; });
+}
+
+function refreshAllViews() {
+  updateProfileDisplay(load(KEYS.profile, null));
+  setGreeting();
+  renderAll();
+  preparePrintHeaders(null);
+  renderMedicationPrintTable();
+  renderCareTeamPrintGrid();
+  const ecPage = document.getElementById('page-emergency');
+  if (ecPage && ecPage.classList.contains('active')) loadEmergencyCard();
+  renderPersonSwitcher();
+}
+
+function switchPerson(id, quiet) {
+  if (!getPeople().some(p => p.id === id)) return;
+  activePersonId = id;
+  try { localStorage.setItem(ACTIVE_PERSON_KEY, id); } catch (e) {}
+  resetFormsForSwitch();
+  refreshAllViews();
+  if (!quiet) showToast('Now caring for ' + personName(id));
+}
+
+function addPerson() {
+  const caregiver = (load(KEYS.profile, null) || {}).caregiver || '';
+  const people = getPeople();
+  const id = newPersonId();
+  const used = people.map(p => p.color);
+  const color = PERSON_COLORS.find(c => !used.includes(c)) || PERSON_COLORS[people.length % PERSON_COLORS.length];
+  people.push({ id, color });
+  setPeople(people);
+  previousPersonId = activePersonId;
+  pendingNewPersonId = id;
+  switchPerson(id, true);
+  if (typeof closeSidebar === 'function') closeSidebar();
+  openSetup();
+  document.getElementById('setup-caregiver').value = caregiver;
+}
+
+function cancelSetup() {
+  document.getElementById('setup-overlay').classList.add('hidden');
+  document.getElementById('setup-overlay').style.display = 'none';
+  if (pendingNewPersonId) {
+    const id = pendingNewPersonId;
+    pendingNewPersonId = null;
+    deletePersonKeys(id);
+    setPeople(getPeople().filter(p => p.id !== id));
+    switchPerson(previousPersonId && getPeople().some(p => p.id === previousPersonId) ? previousPersonId : getPeople()[0].id, true);
+  }
+}
+
+function removePerson() {
+  const people = getPeople();
+  const id = activePersonId;
+  const name = personName(id);
+  if (people.length <= 1) {
+    alert('This is the only person in CareCompanion.\n\nTo start over completely, use "Clear All Data" on the Data & Backup page.');
+    return;
+  }
+  if (!confirm(`Remove ${name} and ALL of their records?\n\nThis deletes their medications, symptom log, appointments, care team, handoff notes, memories and emergency card.\n\nThis cannot be undone. Consider downloading a backup first (Data & Backup).`)) return;
+  if (!confirm(`Are you absolutely sure you want to permanently delete everything for ${name}?`)) return;
+  deletePersonKeys(id);
+  const remaining = people.filter(p => p.id !== id);
+  setPeople(remaining);
+  switchPerson(remaining[0].id, true);
+  showToast(name + ' removed');
 }
 
 // ════════════════════════════════════════════════
@@ -3464,14 +3711,17 @@ function updateEmergencyCard() {
 //  MEDICATION DAILY CHECK-OFF PERSISTENCE
 // ════════════════════════════════════════════════
 function getTodayKey() {
-  return 'cc_medchecks_' + localDateStr();
+  return pk('cc_medchecks_' + localDateStr());
 }
 
 function getMedChecksForToday() {
   // Purge any old check keys (keep only today's)
   const todayKey = getTodayKey();
+  // (covers every person's check keys: cc_medchecks_DATE and cc_p1_medchecks_DATE)
+  const todayStr = localDateStr();
   Object.keys(localStorage).forEach(k => {
-    if (k.startsWith('cc_medchecks_') && k !== todayKey) {
+    const m = k.match(/^cc_(?:p\d+_)?medchecks_(.+)$/);
+    if (m && m[1] !== todayStr) {
       localStorage.removeItem(k);
     }
   });
@@ -3730,10 +3980,7 @@ function renderDashboard() {
   const _sr = document.getElementById('dash-med-results');
   if (_si) _si.value = '';
   if (_sr) _sr.innerHTML = '<div style="color:var(--text-muted);font-size:1rem;padding:8px 0;">Type to search your medication list.</div>';
-  if (profile) {
-    document.getElementById('sidebar-name').textContent = profile.name;
-    document.getElementById('hero-name').textContent = profile.name;
-  }
+  updateProfileDisplay(profile);
 
   // Stats — always reset first so stale data never persists after clear
   document.getElementById('stat-meds').textContent = meds.length;
@@ -4413,19 +4660,29 @@ function formatTime(t) {
 // ════════════════════════════════════════════════
 //  EXPORT / IMPORT
 // ════════════════════════════════════════════════
-function exportData() {
-  // Build export object using the actual localStorage keys as property names
-  // so import can restore them directly without any mapping
-  const data = {
-    _version: '2.3',
-    _exported: new Date().toISOString(),
-    _app: 'CareCompanion'
-  };
+function safeParse(raw) { try { return raw ? JSON.parse(raw) : null; } catch { return null; } }
 
-  // Store every key explicitly by its localStorage key name
-  Object.values(KEYS).forEach(storageKey => {
-    const raw = localStorage.getItem(storageKey);
-    data[storageKey] = raw ? JSON.parse(raw) : null;
+function exportData() {
+  // v2.4 multi-person backup: everyone's records plus shared caregiver data
+  const people = getPeople();
+  const data = {
+    _version: APP_VERSION,
+    _exported: new Date().toISOString(),
+    _app: 'CareCompanion',
+    _format: 'multi-person',
+    activePerson: activePersonId,
+    shared: {},
+    people: []
+  };
+  Object.values(KEYS).forEach(k => {
+    if (!isPersonKey(k)) data.shared[k] = safeParse(localStorage.getItem(k));
+  });
+  people.forEach(p => {
+    const entry = { id: p.id, color: p.color, data: {} };
+    Object.values(KEYS).forEach(k => {
+      if (isPersonKey(k) && k !== KEYS.medChecks) entry.data[k] = safeParse(localStorage.getItem(pk(k, p.id)));
+    });
+    data.people.push(entry);
   });
 
   const json = JSON.stringify(data, null, 2);
@@ -4433,8 +4690,12 @@ function exportData() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  const profile = load(KEYS.profile, null);
-  const nameSlug = profile && profile.name ? '-' + profile.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'') : '';
+  let nameSlug = '';
+  if (people.length > 1) nameSlug = '-everyone';
+  else {
+    const profile = load(KEYS.profile, null);
+    nameSlug = profile && profile.name ? '-' + profile.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'') : '';
+  }
   a.download = `carecompanion${nameSlug}-${localDateStr()}.json`;
   document.body.appendChild(a);
   a.click();
@@ -4442,10 +4703,38 @@ function exportData() {
   // Delay revoke so browser has time to start the download
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 
-  document.getElementById('export-status').textContent = '✅ Backup downloaded successfully!';
+  document.getElementById('export-status').textContent = people.length > 1
+    ? `✅ Backup downloaded — includes all ${people.length} people.`
+    : '✅ Backup downloaded successfully!';
   setTimeout(() => document.getElementById('export-status').textContent = '', 4000);
+}
 
-  // Verify what was exported
+function activePersonIsEmpty() {
+  if (load(KEYS.profile, null)) return false;
+  const lists = [KEYS.medications, KEYS.logs, KEYS.appointments, KEYS.careteam, KEYS.handoff, KEYS.memories];
+  if (lists.some(k => load(k).length > 0)) return false;
+  const ec = load(KEYS.emergency, {});
+  return !ec || Object.keys(ec).length === 0;
+}
+
+function mergeSharedStress(incoming) {
+  if (!Array.isArray(incoming) || !incoming.length) return;
+  const current = load(KEYS.stress);
+  const ids = new Set(current.map(e => e.id));
+  incoming.forEach(e => { if (!ids.has(e.id)) current.push(e); });
+  save(KEYS.stress, current);
+}
+
+function finishImport(message) {
+  document.getElementById('import-status').style.color = 'var(--sage-dark)';
+  document.getElementById('import-status').textContent = '✅ ' + message + ' Refreshing…';
+  // Reload all UI manually — location.reload() is blocked on file:// protocol
+  setTimeout(() => {
+    resetFormsForSwitch();
+    refreshAllViews();
+    renderDataSummary();
+    document.getElementById('import-status').textContent = '✅ ' + message;
+  }, 300);
 }
 
 function importData(input) {
@@ -4461,55 +4750,92 @@ function importData(input) {
       if (!data._version || data._app !== 'CareCompanion') {
         throw new Error('Not a valid CareCompanion backup file.');
       }
+      const when = new Date(data._exported).toLocaleDateString();
 
-      // Count what we found
-      const found = Object.values(KEYS).filter(k => data[k] !== undefined && data[k] !== null);
-      if (found.length === 0) throw new Error('Backup file appears to be empty.');
+      if (Array.isArray(data.people)) {
+        // ── v2.4+ multi-person backup: replaces everything ──
+        if (!data.people.length) throw new Error('Backup file appears to be empty.');
+        const names = data.people.map((p, i) => (p.data && p.data[KEYS.profile] && p.data[KEYS.profile].name) || ('Person ' + (i + 1)));
+        if (!confirm(`Restore backup from ${when}?\n\nPeople in this backup: ${names.join(', ')}\n\nThis will REPLACE all current data for everyone.`)) return;
 
-      if (!confirm(`Restore backup from ${new Date(data._exported).toLocaleDateString()}?\n\nThis will replace all current data.\n\nFound: ${found.length} data sections.`)) return;
-
-      // Restore each key directly to localStorage
-      Object.values(KEYS).forEach(storageKey => {
-        if (data[storageKey] !== null && data[storageKey] !== undefined) {
-          localStorage.setItem(storageKey, JSON.stringify(data[storageKey]));
+        // Remove every current person's records (and any leftover old-style keys)
+        Object.keys(localStorage).forEach(k => { if (/^cc_p\d+_/.test(k) || isPersonKey(k)) localStorage.removeItem(k); });
+        const usedIds = new Set();
+        const people = data.people.map((p, i) => {
+          let id = /^p\d+$/.test(p.id) && !usedIds.has(p.id) ? p.id : null;
+          if (!id) { let n = i + 1; while (usedIds.has('p' + n)) n++; id = 'p' + n; }
+          usedIds.add(id);
+          return { id, color: p.color || PERSON_COLORS[i % PERSON_COLORS.length], _src: p.data || {} };
+        });
+        people.forEach(p => {
+          PERSON_BASE_KEYS.forEach(k => {
+            if (k === KEYS.medChecks) return;
+            if (p._src[k] !== null && p._src[k] !== undefined) localStorage.setItem(pk(k, p.id), JSON.stringify(p._src[k]));
+          });
+        });
+        setPeople(people.map(p => ({ id: p.id, color: p.color })));
+        const shared = data.shared || {};
+        Object.values(KEYS).forEach(k => {
+          if (isPersonKey(k)) return;
+          if (shared[k] !== null && shared[k] !== undefined) localStorage.setItem(k, JSON.stringify(shared[k]));
+          else if (k !== KEYS.disclaimer) localStorage.removeItem(k);
+        });
+        const active = people.some(p => p.id === data.activePerson) ? data.activePerson : people[0].id;
+        activePersonId = active;
+        localStorage.setItem(ACTIVE_PERSON_KEY, active);
+        finishImport(`Restored ${people.length} ${people.length === 1 ? 'person' : 'people'}: ${names.join(', ')}.`);
+      } else {
+        // ── Older single-person backup (v2.3 and earlier) ──
+        const found = Object.values(KEYS).filter(k => data[k] !== undefined && data[k] !== null);
+        if (found.length === 0) throw new Error('Backup file appears to be empty.');
+        const bName = (data[KEYS.profile] && data[KEYS.profile].name) || 'this person';
+        const intoEmpty = activePersonIsEmpty();
+        const msg = intoEmpty
+          ? `Restore backup for ${bName} from ${when}?\n\nFound: ${found.length} data sections.`
+          : `Restore backup for ${bName} from ${when}?\n\nThis older backup holds one person. ${bName} will be ADDED as a new person — the people already in CareCompanion will not be changed.\n\nFound: ${found.length} data sections.`;
+        if (!confirm(msg)) return;
+        let targetId = activePersonId;
+        if (intoEmpty) {
+          deletePersonKeys(targetId);
         } else {
-          localStorage.removeItem(storageKey);
+          const people = getPeople();
+          targetId = newPersonId();
+          const used = people.map(p => p.color);
+          people.push({ id: targetId, color: PERSON_COLORS.find(c => !used.includes(c)) || PERSON_COLORS[people.length % PERSON_COLORS.length] });
+          setPeople(people);
         }
-      });
-
-      document.getElementById('import-status').style.color = 'var(--sage-dark)';
-      document.getElementById('import-status').textContent = `✅ Restored ${found.length} data sections. Refreshing…`;
-
-      // Reload all UI manually — location.reload() is blocked on file:// protocol
-      setTimeout(() => {
-        // Re-render all sections
-        renderAll();
-        renderDataSummary();
-
-        // Restore profile display
-        const profile = load(KEYS.profile, null);
-        if (profile) updateProfileDisplay(profile);
-
-        document.getElementById('import-status').textContent = `✅ Restored successfully — ${found.length} data sections loaded.`;
-      }, 300);
-
+        PERSON_BASE_KEYS.forEach(k => {
+          if (k === KEYS.medChecks) return;
+          if (data[k] !== null && data[k] !== undefined) localStorage.setItem(pk(k, targetId), JSON.stringify(data[k]));
+        });
+        activePersonId = targetId;
+        localStorage.setItem(ACTIVE_PERSON_KEY, targetId);
+        // Shared caregiver data: keep what's here, add any check-ins from the backup
+        mergeSharedStress(data[KEYS.stress]);
+        if (data[KEYS.disclaimer]) localStorage.setItem(KEYS.disclaimer, 'true');
+        finishImport(`Restored ${bName} — ${found.length} data sections loaded.`);
+      }
     } catch(err) {
       document.getElementById('import-status').style.color = 'var(--rose-dark)';
       document.getElementById('import-status').textContent = '❌ Error: ' + err.message;
     }
   };
   reader.readAsText(file);
+  input.value = '';  // allow choosing the same file again
 }
 
 function clearAllData() {
-  if (!confirm('Delete ALL data permanently? This cannot be undone.\n\nConsider exporting a backup first.')) return;
-  if (!confirm('Are you absolutely sure? All medications, logs, appointments, memories, and contacts will be deleted.')) return;
+  const count = getPeople().length;
+  const who = count > 1 ? `ALL ${count} people` : 'everyone';
+  if (!confirm(`Delete ALL data permanently for ${who}? This cannot be undone.\n\nConsider exporting a backup first.`)) return;
+  if (!confirm('Are you absolutely sure? Every person\'s medications, logs, appointments, memories and contacts — plus your Wellbeing check-ins — will be deleted.')) return;
   localStorage.clear();
+  initPeople();
+  resetFormsForSwitch();
 
   // Re-render everything manually
-  renderAll();
+  refreshAllViews();
   renderDataSummary();
-  updateProfileDisplay({ name: '—' });
   document.getElementById('import-status').textContent = '';
   document.getElementById('export-status').textContent = '✅ All data cleared.';
 
@@ -4522,7 +4848,8 @@ function renderDataSummary() {
   const el = document.getElementById('data-summary');
   if (!el) return;
   const counts = [
-    ['💊 Medications', load(KEYS.medications).length],
+    ['👤 People you care for', getPeople().length],
+    ['💊 Medications (' + personName(activePersonId) + ')', load(KEYS.medications).length],
     ['📋 Symptom Log Entries', load(KEYS.logs).length],
     ['📅 Appointments', load(KEYS.appointments).length],
     ['👥 Care Team Contacts', load(KEYS.careteam).length],

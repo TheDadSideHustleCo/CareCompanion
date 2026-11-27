@@ -1,4 +1,4 @@
-const CACHE = 'carecompanion-v76';
+const CACHE = 'carecompanion-v77';
 const FILES = [
   '/CareCompanion/',
   '/CareCompanion/manifest.json',
