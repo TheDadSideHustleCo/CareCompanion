@@ -320,7 +320,17 @@
     color: var(--text);
     transition: border-color 0.2s, box-shadow 0.2s;
     outline: none;
+    min-height: 48px;
   }
+  /* iPhone/iPad Safari: without this, date and time fields keep Safari's own look and
+     minimum width, so they stick out of their box, are taller and centre the text. */
+  input[type=date], input[type=time] {
+    -webkit-appearance: none; appearance: none;
+    display: block; min-width: 0; max-width: 100%;
+    text-align: left; line-height: 1.35;
+  }
+  input[type=date]::-webkit-date-and-time-value,
+  input[type=time]::-webkit-date-and-time-value { text-align: left; margin: 0; }
   input:focus, select:focus, textarea:focus {
     border-color: var(--sage);
     box-shadow: 0 0 0 3px rgba(122,158,135,0.15);
@@ -2080,7 +2090,7 @@
 // ════════════════════════════════════════════════
 //  DATA LAYER — localStorage
 // ════════════════════════════════════════════════
-const APP_VERSION = '2.4';
+const APP_VERSION = '2.4.1';
 (function(){ try { var vl = document.getElementById('app-version-label'); if (vl) vl.textContent = APP_VERSION; } catch(e) {} })();
 
 const KEYS = {
