@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>CareCompanion — Your Personal Caregiving Assistant</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%237a9e87'/%3E%3Cpath d='M50 75 C50 75 25 58 25 40 C25 30 32 23 40 23 C44 23 47 25 50 28 C53 25 56 23 60 23 C68 23 75 30 75 40 C75 58 50 75 50 75Z' fill='white'/%3E%3Cellipse cx='50' cy='46' rx='4' ry='10' fill='%237a9e87' transform='rotate(-20 50 46)'/%3E%3Cpath d='M46 56 Q50 42 58 36' stroke='%237a9e87' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#7a9e87">
@@ -16,9 +17,11 @@
 @font-face { font-family: 'Lato'; font-style: normal; font-weight: 300; font-display: swap; src: url('./lato-300.ttf') format('truetype'); }
 @font-face { font-family: 'Lato'; font-style: normal; font-weight: 400; font-display: swap; src: url('./lato-400.ttf') format('truetype'); }
 @font-face { font-family: 'Lato'; font-style: normal; font-weight: 700; font-display: swap; src: url('./lato-700.ttf') format('truetype'); }
-@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400; font-display: swap; src: url('./playfair-400.ttf') format('truetype'); }
-@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 600; font-display: swap; src: url('./playfair-600.ttf') format('truetype'); }
-@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-display: swap; src: url('./playfair-italic-400.ttf') format('truetype'); }
+/* v2.4.2: the Playfair file names do not match their contents (playfair-400 = Italic, playfair-600 = Regular,
+   playfair-italic-400 = SemiBold); each rule below points at the file that really holds that style. */
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 400; font-display: swap; src: url('./playfair-600.ttf') format('truetype'); }
+@font-face { font-family: 'Playfair Display'; font-style: normal; font-weight: 600; font-display: swap; src: url('./playfair-italic-400.ttf') format('truetype'); }
+@font-face { font-family: 'Playfair Display'; font-style: italic; font-weight: 400; font-display: swap; src: url('./playfair-400.ttf') format('truetype'); }
 </style>
 <style>
   :root {
@@ -107,20 +110,20 @@
   .disclaimer-checkbox span { font-size: 1rem; line-height: 1.6; color: var(--text); }
   #disclaimer-accept {
     width: 100%; padding: 14px;
-    background: var(--sage); color: white;
+    background: var(--sage-dark); color: white;
     border: none; border-radius: 10px;
     font-family: 'Lato', system-ui, -apple-system, sans-serif;
     font-size: 1rem; font-weight: 700;
     cursor: pointer; letter-spacing: 0.5px;
     transition: background 0.2s;
   }
-  #disclaimer-accept:hover { background: var(--sage-dark); }
+  #disclaimer-accept:hover { background: #3d5e4c; }
   #disclaimer-accept:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
 
   /* ── LAYOUT ── */
   .app-wrapper {
     display: flex; min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: hidden; overflow-x: clip;
     width: 100%;
   }
 
@@ -162,7 +165,7 @@
   }
   .care-recipient-card .name {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.1rem; color: white; font-style: italic;
+    font-size: 1.1rem; color: white; font-style: normal; font-weight: 600;
   }
   .care-recipient-card .edit-btn {
     font-size: 1.05rem; color: var(--gold-light);
@@ -178,7 +181,7 @@
     font-size: 1.1rem; border-radius: 8px;
     border: 1px solid rgba(255,255,255,0.35);
     background: rgba(255,255,255,0.12);
-    font-family: 'Playfair Display', Georgia, serif; font-style: italic;
+    font-family: 'Playfair Display', Georgia, serif; font-style: normal; font-weight: 600;
     cursor: pointer;
   }
   .sidebar .person-select option { color: #3a2e28 !important; background: #ffffff; font-style: normal; }
@@ -191,7 +194,13 @@
     background: var(--cream); color: var(--brown);
     font-family: 'Lato', system-ui, -apple-system, sans-serif;
     font-size: 1.05rem; font-weight: 700; cursor: pointer;
-    max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .top-bar-title { flex: 1 1 auto; min-width: 5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 768px) {
+    .top-bar { flex-wrap: wrap; row-gap: 8px; }
+    .person-chip { margin: 0; }
   }
   .person-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; background: var(--person-color, var(--sage)); }
   @media print { .person-chip { display: none !important; } }
@@ -258,7 +267,7 @@
     min-height: 100vh;
     display: flex; flex-direction: column;
     min-width: 0;
-    overflow-x: hidden;
+    overflow-x: hidden; overflow-x: clip;
   }
 
   .top-bar {
@@ -308,7 +317,7 @@
     text-transform: uppercase; letter-spacing: 0.6px;
     color: var(--text); margin-bottom: 7px;
   }
-  input[type=text], input[type=date], input[type=time],
+  input[type=text], input[type=tel], input[type=date], input[type=time],
   input[type=number], input[type=email], select, textarea {
     width: 100%;
     padding: 12px 16px;
@@ -389,8 +398,8 @@
     cursor: pointer; transition: all 0.2s;
     letter-spacing: 0.3px;
   }
-  .btn-primary { background: var(--sage); color: white; }
-  .btn-primary:hover { background: var(--sage-dark); }
+  .btn-primary { background: var(--sage-dark); color: white; }
+  .btn-primary:hover { background: #3d5e4c; }
   .btn-rose { background: var(--rose); color: white; }
   .btn-rose:hover { background: var(--rose-dark); }
   .btn-gold { background: var(--gold); color: white; }
@@ -399,7 +408,7 @@
     background: transparent; color: var(--sage);
     border: 1.5px solid var(--sage);
   }
-  .btn-outline:hover { background: var(--sage); color: white; }
+  .btn-outline:hover { background: var(--sage-dark); color: white; }
   .btn-ghost {
     background: transparent; color: var(--text-muted);
     border: 1px solid var(--border);
@@ -416,6 +425,7 @@
     text-transform: uppercase; letter-spacing: 0.5px;
   }
   .badge-sage { background: rgba(122,158,135,0.15); color: var(--sage-dark); }
+  .badge-dose { text-transform: none; letter-spacing: 0; }
   .badge-rose { background: rgba(201,132,122,0.15); color: var(--rose-dark); }
   .badge-gold { background: rgba(196,164,107,0.2); color: #7a5e2a; }
   .badge-muted { background: var(--border); color: var(--text-muted); }
@@ -469,7 +479,7 @@
     cursor: pointer; display: flex; align-items: center; justify-content: center;
     transition: all 0.2s; flex-shrink: 0;
   }
-  .med-check.done { background: var(--sage); border-color: var(--sage); color: white; }
+  .med-check.done { background: var(--sage-dark); border-color: var(--sage-dark); color: white; }
 
   /* ── MEDICATIONS PAGE ── */
   .med-card {
@@ -604,7 +614,7 @@
   }
   .appt-item:last-child { border-bottom: none; }
   .appt-date-badge {
-    background: var(--sage);
+    background: var(--sage-dark);
     color: white; border-radius: 10px;
     padding: 8px 12px; text-align: center;
     min-width: 52px; flex-shrink: 0;
@@ -992,6 +1002,7 @@
   /* ── PROFESSIONAL PRINT STYLES ── */
     /* Print-only headers never show on screen */
     @media screen { .print-doc-header { display: none !important; } }
+    @media screen { #ct-print-grid { display: none !important; } }
   @media print {
     @page { margin: 1.8cm 2cm; size: letter; }
 
@@ -1329,9 +1340,10 @@
     </nav>
 
     <div class="sidebar-footer">
-      CareCompanion v<span id="app-version-label">2.3</span><br>
+      CareCompanion v<span id="app-version-label">2.4.2</span><br>
       Data stored locally on your device.<br>
-      Not a medical device.<br><br>
+      Not a medical device.<br>
+      &copy; 2026 The Dad Side Hustle Co. All rights reserved.<br><br>
       <span style="cursor:pointer;text-decoration:underline;opacity:0.7;" onclick="clearAllData()">↺ Reset &amp; Start Fresh</span>
     </div>
   </nav>
@@ -1345,7 +1357,7 @@
       <div class="top-bar-title" id="page-title">Dashboard</div>
       <button class="person-chip no-print" id="person-chip" style="display:none;" onclick="openPersonSwitcher()" aria-label="Switch person"></button>
       <div style="display:flex;align-items:center;gap:16px;">
-        <div id="last-saved" style="font-size:0.85rem;color:rgba(255,255,255,0.6);white-space:nowrap;"></div>
+        <div id="last-saved" style="font-size:0.85rem;color:var(--sage-dark);font-weight:700;white-space:nowrap;"></div>
         <div class="top-bar-date" id="top-date"></div>
       </div>
     </div>
@@ -1575,6 +1587,8 @@
               <option>Once daily</option>
               <option>Twice daily</option>
               <option>Three times daily</option>
+              <option>Four times daily</option>
+              <option>Every 6 hours</option>
               <option>Every 8 hours</option>
               <option>As needed (PRN)</option>
               <option>Weekly</option>
@@ -1786,8 +1800,8 @@
           <div><label>Role / Specialty</label><input type="text" id="ct-role" placeholder="e.g. Cardiologist, Home Nurse"></div>
         </div>
         <div class="form-grid-3">
-          <div><label>Phone</label><input type="text" id="ct-phone" placeholder="(604) 555-0100"></div>
-          <div><label>Fax (optional)</label><input type="text" id="ct-fax" placeholder="(604) 555-0101"></div>
+          <div><label>Phone</label><input type="tel" inputmode="tel" id="ct-phone" placeholder="(604) 555-0100"></div>
+          <div><label>Fax (optional)</label><input type="tel" inputmode="tel" id="ct-fax" placeholder="(604) 555-0101"></div>
           <div><label>Hospital / Clinic</label><input type="text" id="ct-facility" placeholder="Vancouver General"></div>
         </div>
         <div class="form-row">
@@ -2090,7 +2104,7 @@
 // ════════════════════════════════════════════════
 //  DATA LAYER — localStorage
 // ════════════════════════════════════════════════
-const APP_VERSION = '2.4.1';
+const APP_VERSION = '2.4.2';
 (function(){ try { var vl = document.getElementById('app-version-label'); if (vl) vl.textContent = APP_VERSION; } catch(e) {} })();
 
 const KEYS = {
@@ -2167,6 +2181,23 @@ function personColor(id) {
   const p = people.find(x => x.id === id);
   return (p && p.color) || PERSON_COLORS[Math.max(0, people.findIndex(x => x.id === id)) % PERSON_COLORS.length];
 }
+// v2.4.2: tidy phone/fax numbers. 10 digits -> (604) 555-0100, 11 digits starting with 1 -> 1 (800) 555-0100,
+// an extension is kept (ext. 23). Anything else (short or overseas numbers) is left exactly as typed.
+function formatPhone(raw) {
+  if (raw == null) return '';
+  const s = String(raw).trim();
+  if (!s) return '';
+  const m = s.match(/^(.*?)(?:\s*(?:ext\.?|extension|x|#)\s*(\d{1,6}))?$/i);
+  const main = m ? m[1] : s;
+  const ext = m && m[2] ? m[2] : '';
+  if (/[^\d\s().\-+]/.test(main)) return s;
+  let d = main.replace(/\D/g, '');
+  let prefix = '';
+  if (d.length === 11 && d[0] === '1') { prefix = '1 '; d = d.slice(1); }
+  if (d.length !== 10) return s;
+  return `${prefix}(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` + (ext ? ` ext. ${ext}` : '');
+}
+
 function personName(id) {
   try {
     const raw = localStorage.getItem(pk('cc_profile', id));
@@ -2441,7 +2472,10 @@ function renderPersonSwitcher() {
   if (rm) rm.style.display = multi ? '' : 'none';
   const chip = document.getElementById('person-chip');
   if (chip) {
-    chip.style.display = multi ? '' : 'none';
+    // v2.4.2: show the name for one person too (once a real name has been entered)
+    let hasName = false;
+    try { const pr = JSON.parse(localStorage.getItem(pk('cc_profile', activePersonId)) || 'null'); hasName = !!(pr && pr.name && pr.name !== '—'); } catch (e) {}
+    chip.style.display = (multi || hasName) ? '' : 'none';
     chip.innerHTML = `<span class="person-dot"></span>${esc(personName(activePersonId))}`;
     chip.title = 'Caring for ' + personName(activePersonId) + ' — tap to switch';
   }
@@ -2609,32 +2643,33 @@ function freqToDoseCount(freq) {
   const f = (freq || '').toLowerCase();
   if (f.includes('twice') || f.includes('two')) return 2;
   if (f.includes('three') || f.includes('3')) return 3;
+  if (f.includes('four')) return 4;
   if (f.includes('every 8')) return 3;
   if (f.includes('every 6')) return 4;
   return 1;
 }
 
-const FREQ_DEFAULTS = {
-  1: ['08:00'],
-  2: ['08:00', '20:00'],
-  3: ['08:00', '14:00', '20:00'],
-  4: ['06:00', '12:00', '18:00', '00:00'],
-};
+// v2.4.2: dose times start blank - the caregiver enters them from the prescription label.
+// When editing, if the frequency is changed and then switched back, the saved times come back.
+let medEditOriginal = null;
 
 function updateMedTimeInputs(prefill) {
   const freq = document.getElementById('med-freq').value;
   const isPRN = freq.toLowerCase().includes('as needed');
-  const count = freqToDoseCount(freq);
+  let count = freqToDoseCount(freq);
   const container = document.getElementById('med-times-container');
-  const defaults = FREQ_DEFAULTS[count] || ['08:00'];
+  if (!prefill && editingMedId && medEditOriginal && freq === medEditOriginal.freq) prefill = medEditOriginal.times;
+  // v2.4.2: an old frequency that is not in the menu - show one box per saved time so none are lost
+  const selOpt = document.getElementById('med-freq').selectedOptions[0];
+  if (selOpt && selOpt.dataset.legacy && prefill && prefill.filter(Boolean).length > count) count = prefill.filter(Boolean).length;
   const label = count === 1 ? 'Time' : 'Dose times';
   if (isPRN) {
     container.innerHTML = `<div class="form-row"><label>${label}</label><div style="padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:#f5f5f5;color:var(--text-muted);font-size:1rem;">Not applicable — given as needed</div></div>`;
     return;
   }
-  let html = `<div class="form-row"><label>${label}</label><div style="display:flex;gap:10px;flex-wrap:wrap;">`;
+  let html = `<div class="form-row"><label>${label}</label><div class="med-time-hint" style="font-size:1rem;color:var(--text-muted);margin:-2px 0 8px;">Enter the times from the prescription label</div><div style="display:flex;gap:10px;flex-wrap:wrap;">`;
   for (let i = 0; i < count; i++) {
-    const val = prefill && prefill[i] ? prefill[i] : defaults[i];
+    const val = prefill && prefill[i] ? prefill[i] : '';
     const doseLabel = count > 1 ? `<span style="font-size:1.05rem;color:var(--text-muted);margin-bottom:2px;display:block;">Dose ${i+1}</span>` : '';
     html += `<div style="display:flex;flex-direction:column;">${doseLabel}<input type="time" class="med-time-input" value="${val}" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:1.05rem;background:var(--warm-white);"></div>`;
   }
@@ -2671,9 +2706,11 @@ function toggleMedForm(forceShow) {
 
 function clearMedForm() {
   editingMedId = null;
+  medEditOriginal = null;
   ['med-name','med-dose','med-notes','med-doctor','med-refill','med-pills'].forEach(id => {
     const el = document.getElementById(id); if (el) el.value = '';
   });
+  removeLegacyFreqOptions();
   const freq = document.getElementById('med-freq'); if (freq) freq.selectedIndex = 0;
   const food = document.getElementById('med-food'); if (food) food.selectedIndex = 0;
   const daysLeft = document.getElementById('med-days-left'); if (daysLeft) daysLeft.textContent = '';
@@ -2687,6 +2724,16 @@ function addMedication() {
   if (!name) { alert('Please enter a medication name.'); return; }
   const freq = document.getElementById('med-freq').value;
   const isPRN = freq === 'As needed (PRN)';
+  if (!isPRN) {
+    const timeInputs = Array.from(document.querySelectorAll('.med-time-input'));
+    const missing = timeInputs.findIndex(i => !i.value);
+    if (missing >= 0) {
+      alert(timeInputs.length === 1 ? 'Please enter the dose time.' : `Please enter a time for Dose ${missing + 1}.`);
+      timeInputs[missing].focus();
+      return;
+    }
+  }
+  const wasEditing = !!editingMedId;
   const data = {
     name, dose: document.getElementById('med-dose').value,
     frequency: freq,
@@ -2712,13 +2759,14 @@ function addMedication() {
   save(KEYS.medications, meds);
   ['med-name','med-dose','med-notes','med-doctor','med-refill','med-pills'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('med-days-left').textContent = '';
+  removeLegacyFreqOptions();
   document.getElementById('med-freq').selectedIndex = 0;
   document.getElementById('med-food').selectedIndex = 0;
   updateMedTimeInputs();
   renderMedications();
   renderMedicationPrintTable();
   renderDashboard();
-  showToast(editingMedId === null ? '💊 Medication saved' : '💊 Medication updated');
+  showToast(wasEditing ? '💊 Medication updated' : '💊 Medication saved');
   editingMedId = null;
   toggleMedForm(false);
 }
@@ -2734,6 +2782,19 @@ function updatePillDaysLeft() {
   const daysLeft = Math.floor(pills / dailyDoses);
   let color = daysLeft <= 3 ? 'var(--rose-dark)' : daysLeft <= 7 ? '#7a5e2a' : 'var(--sage-dark)';
   labelEl.innerHTML = `<span style="color:${color};font-weight:600;">~${daysLeft} day${daysLeft !== 1 ? 's' : ''} supply</span>`;
+}
+
+// v2.4.2: old frequencies added for editing are removed again so they don't appear for new meds
+function removeLegacyFreqOptions() {
+  const sel = document.getElementById('med-freq'); if (!sel) return;
+  sel.querySelectorAll('option[data-legacy]').forEach(o => o.remove());
+}
+
+// v2.4.2: dose times shown earliest-first (12:00am first). Display only - saved order is unchanged.
+function sortedMedTimes(times) {
+  return String(times || '').split(',').map(t => t.trim()).filter(Boolean)
+    .map((t, i) => ({ t, k: timeStrTo24(t) || '99:99', i }))
+    .sort((a, b) => a.k.localeCompare(b.k) || a.i - b.i).map(x => x.t);
 }
 
 function timeStrTo24(t) {
@@ -2756,7 +2817,13 @@ function editMedication(id) {
   editingMedId = id;
   document.getElementById('med-name').value = m.name || '';
   document.getElementById('med-dose').value = m.dose || '';
-  document.getElementById('med-freq').value = m.frequency || 'Once daily';
+  const freqSel = document.getElementById('med-freq');
+  freqSel.value = m.frequency || 'Once daily';
+  if (m.frequency && freqSel.value !== m.frequency) {
+    // A frequency saved by an older version that is not in the menu - keep it selectable so it is not lost
+    const opt = document.createElement('option'); opt.textContent = m.frequency; opt.dataset.legacy = '1';
+    freqSel.appendChild(opt); freqSel.value = m.frequency;
+  }
   document.getElementById('med-food').value = m.food || '';
   document.getElementById('med-notes').value = m.notes || '';
   document.getElementById('med-doctor').value = m.doctor || '';
@@ -2765,6 +2832,7 @@ function editMedication(id) {
   updatePillDaysLeft();
   // Rebuild time inputs for this frequency, pre-filled with saved times
   const savedTimes = m.times ? m.times.split(',').map(t => timeStrTo24(t)) : [];
+  medEditOriginal = { freq: freqSel.value, times: savedTimes };
   updateMedTimeInputs(savedTimes);
   // Show form if hidden
   const card = document.getElementById('med-form-card');
@@ -2807,12 +2875,12 @@ function renderMedications() {
   el.innerHTML = meds.map(m => `
     <div class="med-card" id="med-card-${m.id}">
       <div class="med-info" style="flex:1;">
-        <h4>${esc(m.name)} <span class="badge badge-sage">${m.dose || ''}</span></h4>
+        <h4>${esc(m.name)} <span class="badge badge-sage badge-dose">${esc(m.dose)}</span></h4>
         <p>${esc(m.frequency)}${m.food ? ' · ' + m.food : ''}</p>
         ${m.notes ? `<p style="margin-top:4px;color:var(--text);">${esc(m.notes)}</p>` : ''}
         <div class="med-times">
-          ${m.times ? m.times.split(',').map(t => `<span class="med-time-pill">⏰ ${t.trim()}</span>`).join('') : ''}
-          ${m.doctor ? `<span class="med-time-pill">👩‍⚕️ ${m.doctor}</span>` : ''}
+          ${m.times ? sortedMedTimes(m.times).map(t => `<span class="med-time-pill">⏰ ${t}</span>`).join('') : ''}
+          ${m.doctor ? `<span class="med-time-pill">👩‍⚕️ ${esc(m.doctor)}</span>` : ''}
           ${m.refill ? `<span class="med-time-pill">🔄 Refill: ${formatDate(m.refill)}</span>` : ''}
           ${m.pills != null ? (() => { const d = Math.floor(m.pills / freqToDoseCount(m.frequency)); const c = d <= 3 ? 'var(--rose-dark)' : d <= 7 ? '#7a5e2a' : 'var(--sage-dark)'; return `<span class="med-time-pill" style="color:${c};font-weight:600;">💊 ${m.pills} pills (~${d}d supply)</span>`; })() : ''}
         </div>
@@ -3166,7 +3234,7 @@ function renderAppointments() {
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
           <span class="badge badge-sage">${a.category}</span>
           ${a.recurringGroupId ? `<span class="badge" style="background:var(--gold-light);color:var(--brown);">🔁 Repeating</span>` : ''}
-          ${attended ? `<span class="badge" style="background:var(--sage);color:white;">✓ Attended</span>` : isPast ? '<span class="badge badge-muted">Past</span>' : ''}
+          ${attended ? `<span class="badge" style="background:var(--sage-dark);color:white;">✓ Attended</span>` : isPast ? '<span class="badge badge-muted">Past</span>' : ''}
           ${attended ? `<button class="btn btn-ghost btn-sm" style="font-size:0.85rem;padding:2px 8px;color:var(--text-muted);" onclick="unmarkAttended(${a.id})" title="Undo attended">↩ Undo</button>` : ''}
         </div>
         ${a.doctor ? `<p style="margin-bottom:2px;display:flex;gap:4px;align-items:flex-start;"><span style="flex-shrink:0;">👨‍⚕️</span><span style="flex:1;min-width:0;word-break:break-word;overflow-wrap:anywhere;">${esc(a.doctor)}</span></p>` : ''}
@@ -3210,8 +3278,8 @@ function addContact() {
   const data = {
     name,
     role: document.getElementById('ct-role').value,
-    phone: document.getElementById('ct-phone').value,
-    fax: document.getElementById('ct-fax').value,
+    phone: formatPhone(document.getElementById('ct-phone').value),
+    fax: formatPhone(document.getElementById('ct-fax').value),
     email: document.getElementById('ct-email').value,
     facility: document.getElementById('ct-facility').value,
     notes: document.getElementById('ct-notes').value,
@@ -3237,8 +3305,8 @@ function editContact(id) {
   editingContactId = id;
   document.getElementById('ct-name').value = c.name || '';
   document.getElementById('ct-role').value = c.role || '';
-  document.getElementById('ct-phone').value = c.phone || '';
-  document.getElementById('ct-fax').value = c.fax || '';
+  document.getElementById('ct-phone').value = formatPhone(c.phone);
+  document.getElementById('ct-fax').value = formatPhone(c.fax);
   document.getElementById('ct-email').value = c.email || '';
   document.getElementById('ct-facility').value = c.facility || '';
   document.getElementById('ct-notes').value = c.notes || '';
@@ -3263,13 +3331,13 @@ function renderCareTeam() {
   }
   el.innerHTML = team.slice(0, listShown.careteam).map(c => `
     <div class="contact-card">
-      <div class="contact-avatar">${c.name[0]}</div>
+      <div class="contact-avatar">${esc(c.name[0])}</div>
       <div class="contact-info">
         <h4>${esc(c.name)}</h4>
-        <p>${c.role || ''}${c.facility ? ' · ' + c.facility : ''}</p>
-        ${c.phone ? `<div class="contact-phone">📞 ${esc(c.phone)}</div>` : ''}
+        <p>${esc(c.role)}${c.facility ? ' · ' + esc(c.facility) : ''}</p>
+        ${c.phone ? `<div class="contact-phone">📞 ${esc(formatPhone(c.phone))}</div>` : ''}
         ${c.email ? `<p style="font-size:1.05rem;color:var(--text-muted);margin-top:2px;">✉️ <a href="mailto:${esc(c.email)}" style="color:var(--sage-dark);">${esc(c.email)}</a></p>` : ''}
-        ${c.fax ? `<p style="font-size:1.05rem;color:var(--text-muted);margin-top:2px;">Fax: ${esc(c.fax)}</p>` : ''}
+        ${c.fax ? `<p style="font-size:1.05rem;color:var(--text-muted);margin-top:2px;">Fax: ${esc(formatPhone(c.fax))}</p>` : ''}
         ${c.notes ? `<p style="font-size:1.05rem;margin-top:4px;">${esc(c.notes)}</p>` : ''}
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;">
@@ -3599,7 +3667,7 @@ function loadEmergencyCard() {
     );
     if (familyContact) {
       document.getElementById('ec-contact1').value =
-        `${familyContact.name} — ${familyContact.role} — ${familyContact.phone}`;
+        `${familyContact.name} — ${familyContact.role} — ${formatPhone(familyContact.phone)}`;
     }
   } else {
     document.getElementById('ec-contact1').value = saved.contact1;
@@ -3616,7 +3684,7 @@ function loadEmergencyCard() {
     );
     if (familyContacts[1]) {
       document.getElementById('ec-contact2').value =
-        `${familyContacts[1].name} — ${familyContacts[1].role} — ${familyContacts[1].phone}`;
+        `${familyContacts[1].name} — ${familyContacts[1].role} — ${formatPhone(familyContacts[1].phone)}`;
     }
   } else {
     document.getElementById('ec-contact2').value = saved.contact2;
@@ -3633,7 +3701,7 @@ function loadEmergencyCard() {
     );
     if (gp) {
       document.getElementById('ec-doctor').value =
-        `${gp.name} — ${gp.phone}${gp.facility ? ' — ' + gp.facility : ''}`;
+        `${gp.name} — ${formatPhone(gp.phone)}${gp.facility ? ' — ' + gp.facility : ''}`;
     }
   } else {
     document.getElementById('ec-doctor').value = saved.doctor;
@@ -3688,7 +3756,7 @@ function updateEmergencyCard() {
 
   const medRows = meds.length
     ? meds.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(m =>
-        `<div class="ec-med-row">• <strong>${esc(m.name)}</strong> ${esc(m.dose)} — ${esc(m.frequency)}${m.food ? ' ('+m.food+')' : ''}</div>`
+        `<div class="ec-med-row">• <strong>${esc(m.name)}</strong> ${esc(m.dose)} — ${esc(m.frequency)}${m.food ? ' ('+esc(m.food)+')' : ''}</div>`
       ).join('')
     : '<div class="ec-med-row">None recorded</div>';
 
@@ -3745,6 +3813,7 @@ function getDoseCount(m) {
   const freq = (m.frequency || '').toLowerCase();
   if (freq.includes('twice') || freq.includes('two')) return 2;
   if (freq.includes('three') || freq.includes('3')) return 3;
+  if (freq.includes('four')) return 4;
   if (freq.includes('every 8')) return 3;
   if (freq.includes('every 6')) return 4;
   // Also use times field as source of truth if provided
@@ -4076,7 +4145,7 @@ function renderDashboard() {
       <li>
         <div>
           <span style="font-weight:700;">${esc(m.name)}</span>
-          <span style="color:var(--text-muted);font-size:1rem;"> ${esc(m.dose)}${label ? ' · ' + label : ' · ' + m.frequency}</span>
+          <span style="color:var(--text-muted);font-size:1rem;"> ${esc(m.dose)}${label ? ' · ' + label : ' · ' + esc(m.frequency)}</span>
         </div>
         <div class="med-check ${isDone ? 'done' : ''}" onclick="toggleMedCheck(${m.id}, ${doseIdx}, this)">${isDone ? '✓' : ''}</div>
       </li>`;
@@ -4116,7 +4185,7 @@ function renderDashboard() {
         </div>
         <div class="appt-info" style="flex:1;">
           <h4>${esc(a.title)} <span class="badge badge-sage">${a.category}</span></h4>
-          <p>${a.doctor ? a.doctor + ' · ' : ''}${a.time ? formatTime(a.time) : ''}</p>
+          <p>${a.doctor ? esc(a.doctor) + ' · ' : ''}${a.time ? formatTime(a.time) : ''}</p>
         </div>
       </div>`;
     }).join('');
@@ -4584,13 +4653,13 @@ function renderMedicationPrintTable() {
       const cls = daysLeft <= 3 ? 'pill-low' : daysLeft <= 7 ? 'pill-warn' : '';
       supplyStr = `${m.pills} pills${daysLeft != null ? ` <span class="${cls}">(~${daysLeft}d)</span>` : ''}`;
     }
-    const freqTimes = [m.frequency, m.times].filter(Boolean).join(' · ');
+    const freqTimes = [m.frequency, sortedMedTimes(m.times).join(', ')].filter(Boolean).join(' · ');
     const nameExtra = [m.food && m.food !== 'No preference' ? m.food : '', m.notes].filter(Boolean).join(' · ');
     return `<tr>
       <td><strong>${esc(m.name)}</strong>${nameExtra ? `<br><span style="font-size:8pt;color:#555;font-style:italic;">${esc(nameExtra)}</span>` : ''}</td>
-      <td>${m.dose || '—'}</td>
+      <td>${esc(m.dose) || '—'}</td>
       <td>${freqTimes || '—'}</td>
-      <td>${m.doctor || '—'}</td>
+      <td>${esc(m.doctor) || '—'}</td>
       <td>${m.refill ? formatDate(m.refill) : '—'}</td>
       <td>${supplyStr}</td>
     </tr>`;
@@ -4629,9 +4698,9 @@ function renderCareTeamPrintGrid() {
         ${c.role ? `<div class="ct-role">${esc(c.role)}</div>` : ''}
       </div>
       <div class="ct-print-card-body">
-        ${c.phone  ? `<div class="ct-detail"><span class="ct-detail-icon">📞</span><span>${esc(c.phone)}</span></div>` : ''}
+        ${c.phone  ? `<div class="ct-detail"><span class="ct-detail-icon">📞</span><span>${esc(formatPhone(c.phone))}</span></div>` : ''}
         ${c.email  ? `<div class="ct-detail"><span class="ct-detail-icon">✉️</span><span>${esc(c.email)}</span></div>` : ''}
-        ${c.fax    ? `<div class="ct-detail"><span class="ct-detail-icon">📠</span><span>Fax: ${esc(c.fax)}</span></div>` : ''}
+        ${c.fax    ? `<div class="ct-detail"><span class="ct-detail-icon">📠</span><span>Fax: ${esc(formatPhone(c.fax))}</span></div>` : ''}
         ${(c.facility || c.clinic) ? `<div class="ct-detail"><span class="ct-detail-icon">🏥</span><span>${esc(c.facility || c.clinic)}</span></div>` : ''}
         ${c.notes  ? `<div class="ct-notes">${esc(c.notes)}</div>` : ''}
       </div>
@@ -4643,7 +4712,7 @@ function medTimeToMinutes(m) {
   // Timed meds sort by their actual time in minutes
   const isPRN = (m.frequency || '').toLowerCase().includes('as needed');
   if (isPRN) return -1;
-  const raw = (m.times || '').split(',')[0].trim().toLowerCase();
+  const raw = (sortedMedTimes(m.times)[0] || '').toLowerCase();
   const match = raw.match(/(\d+):(\d+)\s*(am|pm)/);
   if (!match) return -1; // Once daily / no specific time → top
   let h = parseInt(match[1]);
@@ -5216,8 +5285,8 @@ function renderMedSearch(query) {
   }
   el.innerHTML = matches.map(m => `
     <div onclick="goToMedication(${m.id})" style="padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:8px;transition:background 0.15s;" onmouseover="this.style.background='rgba(122,158,135,0.1)'" onmouseout="this.style.background=''">
-      <div style="font-weight:700;font-size:1rem;">${esc(m.name)} <span style="color:var(--text-muted);font-weight:400;">${m.dose || ''}</span> <span style="font-size:0.8rem;color:var(--sage-dark);float:right;">View →</span></div>
-      <div style="font-size:0.9rem;color:var(--text-muted);">${m.frequency || ''}${m.times ? ' · ' + m.times : ''}${m.food ? ' · ' + m.food : ''}</div>
+      <div style="font-weight:700;font-size:1rem;">${esc(m.name)} <span style="color:var(--text-muted);font-weight:400;">${esc(m.dose)}</span> <span style="font-size:0.8rem;color:var(--sage-dark);float:right;">View →</span></div>
+      <div style="font-size:0.9rem;color:var(--text-muted);">${esc(m.frequency)}${m.times ? ' · ' + esc(sortedMedTimes(m.times).join(', ')) : ''}${m.food ? ' · ' + esc(m.food) : ''}</div>
       ${m.notes ? `<div style="font-size:0.85rem;color:var(--text-muted);font-style:italic;">${esc(m.notes)}</div>` : ''}
       ${m.pills != null ? `<div style="font-size:0.85rem;color:var(--sage-dark);">💊 ${m.pills} pills remaining</div>` : ''}
     </div>
@@ -5243,8 +5312,8 @@ function prepareVisitPrep(apptId) {
   const medRows = meds.length ? meds.map(m =>
     `<tr><td style="padding:4pt 6pt;border-bottom:1pt solid #e0d8ce;font-weight:700;font-size:9.5pt;">${esc(m.name)}</td>
      <td style="padding:4pt 6pt;border-bottom:1pt solid #e0d8ce;font-size:9.5pt;">${esc(m.dose)}</td>
-     <td style="padding:4pt 6pt;border-bottom:1pt solid #e0d8ce;font-size:9.5pt;">${m.frequency || ''}${m.times ? ' · ' + m.times : ''}</td>
-     <td style="padding:4pt 6pt;border-bottom:1pt solid #e0d8ce;font-size:9.5pt;">${m.food || ''}</td></tr>`
+     <td style="padding:4pt 6pt;border-bottom:1pt solid #e0d8ce;font-size:9.5pt;">${esc(m.frequency)}${m.times ? ' · ' + esc(sortedMedTimes(m.times).join(', ')) : ''}</td>
+     <td style="padding:4pt 6pt;border-bottom:1pt solid #e0d8ce;font-size:9.5pt;">${esc(m.food)}</td></tr>`
   ).join('') : '<tr><td colspan="4" style="padding:6pt;color:#666;font-style:italic;font-size:9.5pt;">No medications recorded.</td></tr>';
 
   const logItems = logs.length ? logs.map(l =>
